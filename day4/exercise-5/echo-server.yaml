@@ -1,0 +1,44 @@
+# Receiver for the tests: logs every webhook sent by Alertmanager (kubectl logs)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: echo-server
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: echo-server
+  template:
+    metadata:
+      labels:
+        app: echo-server
+    spec:
+      containers:
+        - name: echo
+          image: mendhak/http-https-echo:35
+          env:
+            - name: HTTP_PORT
+              value: "8080"
+            - name: LOG_IGNORE_PATH
+              value: /healthz
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: echo-server
+  namespace: monitoring
+spec:
+  selector:
+    app: echo-server
+  ports:
+    - port: 8080
+      targetPort: 8080

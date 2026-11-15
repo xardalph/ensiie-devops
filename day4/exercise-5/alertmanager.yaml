@@ -1,0 +1,26 @@
+# helm upgrade monitoring prometheus-community/kube-prometheus-stack -n monitoring \
+#   -f exercise-2/monitoring.yaml -f exercise-5/alertmanager.yaml
+alertmanager:
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      receiver: "null"
+      group_by: [namespace, alertname]
+      group_wait: 30s
+      group_interval: 1m
+      repeat_interval: 4h
+      routes:
+        # always firing, only checks the alerting pipeline
+        - matchers: ['alertname = "Watchdog"']
+          receiver: "null"
+        - matchers: ['namespace = "guestbook"']
+          receiver: guestbook-webhook
+    receivers:
+      - name: "null"
+      - name: guestbook-webhook
+        webhook_configs:
+          - url: http://echo-server.monitoring.svc:8080/alerts
+            send_resolved: true
+    templates:
+      - /etc/alertmanager/config/*.tmpl
