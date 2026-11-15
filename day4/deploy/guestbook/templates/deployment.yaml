@@ -20,6 +20,22 @@ spec:
       labels:
         {{- include "guestbook.labels" . | nindent 8 }}
     spec:
+      {{- with .Values.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- range . }}
+        - maxSkew: {{ .maxSkew }}
+          topologyKey: {{ .topologyKey }}
+          whenUnsatisfiable: {{ .whenUnsatisfiable }}
+          # a cordoned node (drain) has the unschedulable taint: ignore it in the skew
+          nodeTaintsPolicy: Honor
+          # only count the pods of the current ReplicaSet, not the old ones during a rollout
+          matchLabelKeys:
+            - pod-template-hash
+          labelSelector:
+            matchLabels:
+              {{- include "guestbook.labels" $ | nindent 14 }}
+        {{- end }}
+      {{- end }}
       containers:
         - name: {{ .Chart.Name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"

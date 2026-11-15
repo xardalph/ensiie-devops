@@ -21,6 +21,12 @@ ingress:
   className: nginx
   host: guestbook.local
 
+# one pod per node at most of difference
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: DoNotSchedule
+
 resources:
   requests:
     cpu: 50m
