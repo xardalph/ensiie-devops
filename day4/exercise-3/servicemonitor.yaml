@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: guestbook
+  namespace: guestbook
+spec:
+  # job label = name of the Service, the recording rules of exercise 5 filter on job="guestbook"
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: guestbook
+      app.kubernetes.io/instance: guestbook
+  endpoints:
+    - port: http   # port name in the Service, not the number
+      path: /metrics
+      interval: 15s

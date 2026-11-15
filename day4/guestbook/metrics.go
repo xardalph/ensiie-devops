@@ -38,7 +38,15 @@ var httpRequestsTotal = promauto.NewCounterVec(
 	[]string{"handler", "method", "code"},
 )
 
-// TODO (exercise 3): http_request_duration_seconds
+// Buckets around the latency SLO (95% of /lrange and /rpush under 400 ms): 0.4 must be a bucket boundary
+var httpRequestDuration = promauto.NewHistogramVec(
+	prometheus.HistogramOpts{
+		Name:    "http_request_duration_seconds",
+		Help:    "Duration of HTTP requests, by route and method.",
+		Buckets: []float64{0.005, 0.01, 0.025, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.75, 1, 2.5, 5},
+	},
+	[]string{"handler", "method"},
+)
 
 // A cause metric: alert on it to know *why* users get errors, not to page someone.
 var redisUp = promauto.NewGauge(prometheus.GaugeOpts{
@@ -84,6 +92,7 @@ func MetricsMiddleware(router *mux.Router) negroni.HandlerFunc {
 			}
 			httpRequestsTotal.WithLabelValues(handler, req.Method, strconv.Itoa(code)).Inc()
 			duration := time.Since(start)
+			httpRequestDuration.WithLabelValues(handler, req.Method).Observe(duration.Seconds())
 			logger.Log(req.Context(), logLevel(code), "request",
 				"method", req.Method,
 				"handler", handler,
