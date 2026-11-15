@@ -1,0 +1,21 @@
+# 500 ms on the packets sent by the redis pod (its responses).
+# Applied on the redis side: the guestbook talks to the Service IP, a filter on the
+# redis pod IP from the guestbook side would never match.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: redis-delay
+  namespace: data
+spec:
+  action: delay
+  mode: one
+  selector:
+    namespaces: [data]
+    labelSelectors:
+      app: redis
+  delay:
+    latency: 500ms
+    jitter: 0ms
+    correlation: "0"
+  direction: to
+  duration: 4m

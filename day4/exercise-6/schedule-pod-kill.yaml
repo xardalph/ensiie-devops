@@ -1,0 +1,17 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: Schedule
+metadata:
+  name: guestbook-pod-kill
+  namespace: guestbook
+spec:
+  schedule: "*/2 * * * *"
+  type: PodChaos
+  historyLimit: 5
+  concurrencyPolicy: Forbid
+  podChaos:
+    action: pod-kill
+    mode: one
+    selector:
+      namespaces: [guestbook]
+      labelSelectors:
+        app.kubernetes.io/name: guestbook

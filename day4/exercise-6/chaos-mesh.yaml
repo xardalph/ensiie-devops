@@ -1,0 +1,7 @@
+# minikube nodes use containerd, not docker (kubectl get nodes -o wide)
+chaosDaemon:
+  runtime: containerd
+  socketPath: /run/containerd/containerd.sock
+dashboard:
+  # not needed, saves memory
+  create: false
