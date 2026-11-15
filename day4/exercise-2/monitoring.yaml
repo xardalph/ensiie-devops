@@ -1,0 +1,17 @@
+prometheus:
+  prometheusSpec:
+    # pick up ServiceMonitors / PrometheusRules from every namespace, not only the ones with the helm release label
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    retention: 2d
+
+# on minikube (kubeadm) controller-manager, scheduler and etcd only listen on 127.0.0.1:
+# Prometheus can't reach them from the pod network, the targets stay DOWN
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
