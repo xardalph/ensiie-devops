@@ -17,13 +17,6 @@ redis:
   # Empty: Redis has no password (for now)
   password: ""
 
-# Credentials for the upcoming "export messages to S3" feature.
-# TODO: move them somewhere safer before going to production
-aws:
-  accessKeyId: AKIA4GUESTBOOK7DEMO2
-  secretAccessKey: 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
-  region: eu-west-3
-
 ingress:
   enabled: true
   # Ingress controller installed by `minikube addons enable ingress`
