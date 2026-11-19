@@ -72,4 +72,29 @@ Total: 7 (UNKNOWN: 0, LOW: 0, MEDIUM: 5, HIGH: 2, CRITICAL: 0)
 └──────────────────┴────────────────┴──────────┴────────┴───────────────────┴───────────────┴────────────────────────────────────────────────────────────┘
 ```
 
+Mise a jour des dépendances de golang puis second test : 
+
+```
+docker run -it -v './:/go' golang go get -u ./...
+
+docker run -v './trivy_cache_dir:/root/.cache/' -v '/var/run/docker.sock:/var/run/docker.sock' aquasec/trivy image guestbook:v1.2.0
+
+Report Summary
+
+┌─────────┬──────────┬─────────────────┬─────────┐
+│ Target  │   Type   │ Vulnerabilities │ Secrets │
+├─────────┼──────────┼─────────────────┼─────────┤
+│ app/app │ gobinary │        0        │    -    │
+└─────────┴──────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+```
+
+
+
 ### Ce que j'ai appris
+
+golang posède un bon systeme de librairie, qui peuvent être mise à jour facilement via le binaire go.
+
+trivy est un un bon outil
