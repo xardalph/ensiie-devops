@@ -91,10 +91,68 @@ Legend:
 - '0': Clean (no security findings detected)
 ```
 
+Analysons maintenant Redis: 
+
+```
+docker run -v './trivy_cache_dir:/root/.cache/' -v '/var/run/docker.sock:/var/run/docker.sock' aquasec/trivy image redis:7
+
+┌────────────────────────┬────────┬─────────────────┐
+│         Target         │  Type  │ Vulnerabilities │
+├────────────────────────┼────────┼─────────────────┤
+│ redis:7 (debian 12.15) │ debian │       252       │
+└────────────────────────┴────────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+redis:7 (debian 12.15)
+======================
+Total: 252 (UNKNOWN: 10, LOW: 89, MEDIUM: 112, HIGH: 40, CRITICAL: 1)
+```
+
+Le problème semble venir du fait que debian l'image debian sur laquel est basé l'image redis n'est pas à jour. en regardant sur docker hub je ne vois presque aucun tag qui n'ont aucune faille. la moins pire est redis:7.4.12-alpine3.22 : 
+
+```
+docker run -v './trivy_cache_dir:/root/.cache/' -v '/var/run/docker.sock:/var/run/docker.sock' aquasec/trivy image redis:7.4.12-alpine3.22
+
+redis:7.4.12-alpine3.22 (alpine 3.22.8)
+=======================================
+Total: 1 (UNKNOWN: 0, LOW: 0, MEDIUM: 1, HIGH: 0, CRITICAL: 0)
+
+┌─────────┬───────────────┬──────────┬────────┬───────────────────┬───────────────┬───────────────────────────────────────────────────────────┐
+│ Library │ Vulnerability │ Severity │ Status │ Installed Version │ Fixed Version │                           Title                           │
+├─────────┼───────────────┼──────────┼────────┼───────────────────┼───────────────┼───────────────────────────────────────────────────────────┤
+│ zlib    │ CVE-2026-4738 │ MEDIUM   │ fixed  │ 1.3.2-r1          │ 1.4-r0        │ Improper Restriction of Operations within the Bounds of a │
+│         │               │          │        │                   │               │ Memory Buffe ......                                       │
+│         │               │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-4738                 │
+└─────────┴───────────────┴──────────┴────────┴───────────────────┴───────────────┴───────────────────────────────────────────────────────────┘
+```
+
+En regardant rapidement memcached, qui est l'un des concurrent de redis, je vois que le problème est le même.
 
 
 ### Ce que j'ai appris
 
 golang posède un bon systeme de librairie, qui peuvent être mise à jour facilement via le binaire go.
 
-trivy est un un bon outil
+trivy est un un bon outil pour analyser des images, docker publie maintenant la liste des cve présente dans une image docker ce qui est un peu doublon.
+
+Je remarque que certaines images officiels ont des failles de sécurité, notamment debian, qui n'a pas été mis à jour depuis le 5 novembre, il reste à l'heure actuelle 8 failles de sécurité majeures (entre 7.5 et 8.3 cvss). je n'ai pas trouvé de communication de la part de docker sur le sujet
+
+Je vois que Trivy permet de tester la configuration helm, qui me remonte encore plusieurs problèmes :
+
+```
+docker run -v '/var/run/docker.sock:/var/run/docker.sock' -v './trivy_cache_dir:/root/.cache/' -v $PWD/deploy:/myapp aquasec/trivy config /myapp --severity HIGH,CRITICAL
+┌─────────────────────────────────────┬────────────┬───────────────────┐
+│               Target                │    Type    │ Misconfigurations │
+├─────────────────────────────────────┼────────────┼───────────────────┤
+│ guestbook/templates/configmap.yaml  │    helm    │         1         │
+├─────────────────────────────────────┼────────────┼───────────────────┤
+│ guestbook/templates/deployment.yaml │    helm    │         3         │
+├─────────────────────────────────────┼────────────┼───────────────────┤
+│ redis/redis-deployment.yaml         │ kubernetes │         3         │
+└─────────────────────────────────────┴────────────┴───────────────────┘
+```
+
+si j'ai bien compris le TP nous corrigerons ces problèmes dans les prochaines exercices.
