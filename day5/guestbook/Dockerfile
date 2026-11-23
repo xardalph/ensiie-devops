@@ -9,7 +9,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -o app .
 # Production stage: minimal image
 FROM scratch
 WORKDIR /app
-USER app
+USER 65222:65222
 COPY --from=builder /app/app .
 COPY public/ ./public/
 EXPOSE 3000

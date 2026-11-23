@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: guestbook
-  tag: v1.1.0
+  tag: v1.2.0
   # Never: the image is loaded into minikube with `minikube image load`
   pullPolicy: Never
 
@@ -35,4 +35,3 @@ autoscaling:
   minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 50
-
