@@ -34,11 +34,11 @@ spec:
             - { name: http, containerPort: 11434 }
           resources:
             requests:
-              cpu: 200m
+              cpu: 2000m
               memory: 2Gi
             limits:
               memory: 3Gi
-              cpu: 500m
+              cpu: 5000m
 
           readinessProbe:
             httpGet:
