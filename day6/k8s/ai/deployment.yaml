@@ -34,10 +34,12 @@ spec:
             - { name: http, containerPort: 11434 }
           resources:
             requests:
-              cpu: 2000m
-              memory: 56Mi
+              cpu: 200m
+              memory: 2Gi
             limits:
-              memory: 56Mi
+              memory: 3Gi
+              cpu: 500m
+
           readinessProbe:
             httpGet:
               path: /api/tags
